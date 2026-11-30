@@ -4445,7 +4445,7 @@ def hizli_islem():
 
                 cur.execute("UPDATE urun SET adet=%s WHERE id=%s", (adet, uid))
                 if tip == "cikis":
-                    kritik_stok_kontrol(barkod, ad, adet, depo)
+                        kritik_stok_kontrol(barkod, ad, adet, depo, miktar)
                 cur.execute("""
                 INSERT INTO hareket (barkod, ad, tip, adet, kullanici, tarih)
                 VALUES (%s, %s, %s, %s, %s, %s)
@@ -4465,10 +4465,11 @@ def hizli_islem():
                         cur.execute("UPDATE siparis SET durum='tamamlandi' WHERE id=%s", (siparis_id,))
                         siparis_ilerleme["tamamlandi"] = True
 
+                bugun_bas = tr_simdi().replace(hour=0, minute=0, second=0, microsecond=0)
                 cur.execute("""
                 SELECT COALESCE(SUM(adet), 0) FROM hareket
-                WHERE kullanici=%s AND tip=%s AND tarih::date = %s
-                """, (kullanici, tip, tr_simdi().date()))
+                WHERE kullanici=%s AND tip=%s AND tarih >= %s AND tarih < %s
+                """, (kullanici, tip, bugun_bas, bugun_bas + timedelta(days=1)))
                 toplam = cur.fetchone()[0]
 
                 return jsonify({
@@ -5069,22 +5070,26 @@ def log_aktivite(eylem, detay=""):
     except Exception:
         traceback.print_exc()
 
-def kritik_stok_kontrol(barkod, ad, yeni_adet, depo):
-    con = db()
-    try:
-        with con.cursor() as cur:
-            cur.execute("SELECT min_stok FROM urun WHERE barkod=%s", (barkod,))
-            row = cur.fetchone()
-    finally:
-        con.close()
-    esik = row[0] if row and row[0] is not None else 5
-    if yeni_adet <= esik:
-        push_bildirim_gonder(
-            "⚠️ Kritik Stok",
-            f"{ad} — {depo}: sadece {yeni_adet} adet kaldı (eşik: {esik}).",
-            url="/liste"
-        )    
-
+def kritik_stok_kontrol(barkod, ad, yeni_adet, depo, miktar=0):
+    def is_():
+        try:
+            con = db()
+            try:
+                with con.cursor() as cur:
+                    cur.execute("SELECT min_stok FROM urun WHERE barkod=%s", (barkod,))
+                    row = cur.fetchone()
+            finally:
+                con.close()
+            esik = row[0] if row and row[0] is not None else 5
+            if yeni_adet <= esik < yeni_adet + miktar:
+                push_bildirim_gonder(
+                    "⚠️ Kritik Stok",
+                    f"{ad} — {depo}: sadece {yeni_adet} adet kaldı (eşik: {esik}).",
+                    url="/liste"
+                )
+        except Exception:
+            traceback.print_exc()
+    threading.Thread(target=is_, daemon=True).start()
 
 def push_bildirim_gonder(baslik, govde, url="/"):
     """Depocu rolündeki, bildirim izni vermiş tüm cihazlara push bildirimi yollar."""
@@ -8751,6 +8756,8 @@ function cdSec(anaBarkod, ad){
 }
 
 function isleGonder(barkod){
+const zamanAsimi = setTimeout(() => kontrol.abort(), 10000);
+    kilit = false;
     bip();
     if(navigator.vibrate) navigator.vibrate(70);
 
