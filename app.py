@@ -8112,7 +8112,6 @@ def kamera(tip):
     rol = session.get("rol")
     siparis_id = request.args.get("siparis_id", "")
 
-    # Çıkış modunda depocu önce açık bir sipariş seçmeli (yanlış ürün çıkışını engellemek için)
     if tip == "cikis" and rol == "depocu" and not siparis_id:
         con = db()
         try:
@@ -8179,75 +8178,32 @@ def kamera(tip):
             </div>
             """
 
-    icerik = """
+    icerik = r"""
     <style>
-    .mod-gecis {
-      display:flex; background:var(--bg2); border:1px solid var(--border);
-      border-radius:999px; padding:4px; margin-bottom:16px;
-    }
-    .mod-btn {
-      flex:1; text-align:center; padding:12px 8px; border-radius:999px;
-      font-weight:700; font-size:14.5px; cursor:pointer; border:none;
-      background:transparent; color:var(--muted); transition: all .18s ease;
-    }
-    .mod-btn.aktif-giris { background: linear-gradient(135deg,#00C853,#64DD17); color:#fff; }
-    .mod-btn.aktif-cikis { background: linear-gradient(135deg,#FF6F00,#FF9800); color:#fff; }
-
-    .kamera-cerceve {
-      position:relative; border-radius:20px; overflow:hidden; margin-bottom:14px;
-      border:2px solid var(--border); background:#000;
-      box-shadow: 0 8px 28px rgba(0,0,0,.5);
-      aspect-ratio: 4/3;
-    }
+    .mod-gecis { display:flex; background:var(--bg2); border:1px solid var(--border); border-radius:999px; padding:4px; margin-bottom:16px; }
+    .mod-btn { flex:1; text-align:center; padding:12px 8px; border-radius:999px; font-weight:700; font-size:14.5px; cursor:pointer; border:none; background:transparent; color:var(--muted); transition:all .18s ease; }
+    .mod-btn.aktif-giris { background:linear-gradient(135deg,#00C853,#64DD17); color:#fff; }
+    .mod-btn.aktif-cikis { background:linear-gradient(135deg,#FF6F00,#FF9800); color:#fff; }
+    .kamera-cerceve { position:relative; border-radius:20px; overflow:hidden; margin-bottom:14px; border:2px solid var(--border); background:#000; box-shadow:0 8px 28px rgba(0,0,0,.5); aspect-ratio:4/3; }
     .kamera-cerceve video { width:100%; height:100%; object-fit:cover; display:block; }
-    .kamera-ustkatman {
-      position:absolute; inset:0; pointer-events:none;
-      display:flex; align-items:center; justify-content:center;
-    }
-    .tarama-kutu {
-      width:82%; height:42%; border:3px solid rgba(255,255,255,.85);
-      border-radius:14px; box-shadow: 0 0 0 999px rgba(0,0,0,.28);
-    }
-    .tarama-kutu.basarili {
-      border-color: #64DD17; box-shadow: 0 0 0 999px rgba(0,0,0,.28), 0 0 24px 4px rgba(100,221,23,.6);
-      transition: all .15s ease;
-    }
-    .kamera-araclar {
-      position:absolute; top:10px; right:10px; display:flex; flex-direction:column; gap:8px;
-      pointer-events:auto;
-    }
-    .araç-btn {
-      width:42px; height:42px; border-radius:50%; border:none; cursor:pointer;
-      background:rgba(0,0,0,.5); color:white; font-size:19px;
-      display:flex; align-items:center; justify-content:center;
-      backdrop-filter: blur(6px);
-    }
-    .araç-btn.aktif { background: var(--accent); }
-    .kamera-baslat-alan { text-align:center; padding: 40px 10px; }
-
-    .sonuc-kart {
-      border-radius: var(--radius); padding:18px; margin: 4px 0 14px;
-      border:1px solid var(--border); background: linear-gradient(180deg, var(--card2), var(--card));
-      animation: belir .2s ease;
-    }
-    .sonuc-basari { border-color: rgba(100,221,23,.4); }
-    .sonuc-hata { border-color: rgba(255,23,68,.4); }
-    .sonuc-yeni { border-color: rgba(33,150,243,.4); }
-    .sonuc-yanlis { border-color: rgba(255,23,68,.6); background: linear-gradient(180deg, rgba(255,23,68,.14), var(--card)); }
+    .kamera-ustkatman { position:absolute; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+    .tarama-kutu { width:82%; height:42%; border:3px solid rgba(255,255,255,.85); border-radius:14px; box-shadow:0 0 0 999px rgba(0,0,0,.28); }
+    .tarama-kutu.basarili { border-color:#64DD17; box-shadow:0 0 0 999px rgba(0,0,0,.28), 0 0 24px 4px rgba(100,221,23,.6); transition:all .15s ease; }
+    .kamera-araclar { position:absolute; top:10px; right:10px; display:flex; flex-direction:column; gap:8px; pointer-events:auto; }
+    .arac-btn { width:42px; height:42px; border-radius:50%; border:none; cursor:pointer; background:rgba(0,0,0,.5); color:white; font-size:19px; display:flex; align-items:center; justify-content:center; }
+    .arac-btn.aktif { background:var(--accent); }
+    .kamera-baslat-alan { text-align:center; padding:40px 10px; }
+    .sonuc-kart { border-radius:var(--radius); padding:18px; margin:4px 0 14px; border:1px solid var(--border); background:linear-gradient(180deg,var(--card2),var(--card)); animation:belir .2s ease; }
+    .sonuc-basari { border-color:rgba(100,221,23,.4); }
+    .sonuc-hata { border-color:rgba(255,23,68,.4); }
+    .sonuc-yeni { border-color:rgba(33,150,243,.4); }
+    .sonuc-yanlis { border-color:rgba(255,23,68,.6); background:linear-gradient(180deg,rgba(255,23,68,.14),var(--card)); }
     .sonuc-ust { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
     .sonuc-ikon { font-size:26px; }
     .sonuc-ad { font-size:17px; font-weight:800; }
     .sonuc-satirlar { font-size:13.5px; color:var(--muted); line-height:1.9; }
-    .sonuc-satirlar b { color: var(--text); font-weight:600; }
-
-    .geri-al-btn {
-      display:block; width:100%; text-align:center; padding:13px;
-      border-radius: var(--radius-sm); border:1px dashed var(--border);
-      background:transparent; color:var(--muted); font-weight:600; font-size:13.5px;
-      cursor:pointer; margin-top:2px;
-    }
-    .geri-al-btn:active { background: rgba(255,255,255,.05); }
-
+    .sonuc-satirlar b { color:var(--text); font-weight:600; }
+    .geri-al-btn { display:block; width:100%; text-align:center; padding:13px; border-radius:var(--radius-sm); border:1px dashed var(--border); background:transparent; color:var(--muted); font-weight:600; font-size:13.5px; cursor:pointer; margin-top:2px; }
     .elle-giris-alan { margin-top:8px; }
     .elle-giris-satir { display:flex; gap:8px; }
     .elle-giris-satir input { margin:0; flex:1; }
@@ -8267,11 +8223,11 @@ def kamera(tip):
       <video id="video"></video>
       <div class="kamera-ustkatman"><div class="tarama-kutu"></div></div>
       <div class="kamera-araclar">
-        <button type="button" class="araç-btn" id="flash-btn" onclick="flashDegistir()" style="display:none;">💡</button>
-        <button type="button" class="araç-btn" id="kamera-degistir-btn" onclick="kameraDegistir()" style="display:none;">🔄</button>
+        <button type="button" class="arac-btn" id="flash-btn" onclick="flashDegistir()" style="display:none;">💡</button>
+        <button type="button" class="arac-btn" id="kamera-degistir-btn" onclick="kameraDegistir()" style="display:none;">🔄</button>
       </div>
     </div>
-    <div id="tarama-durum" style="font-size:11px;color:var(--muted);text-align:center;margin:-6px 0 10px;">Tarama başlamadı</div>
+
     <div class="kart" id="carpan-kart" style="display:none;padding:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <label style="margin:0;font-size:12.5px;">🔢 Her okutmada ekle</label>
@@ -8282,9 +8238,7 @@ def kamera(tip):
         <button type="button" class="btn-kucuk gri carpan-btn" data-deger="5" onclick="carpanSec(5, this)" style="flex:1;">5</button>
         <button type="button" class="btn-kucuk gri carpan-btn" data-deger="10" onclick="carpanSec(10, this)" style="flex:1;">10</button>
         <button type="button" class="btn-kucuk gri carpan-btn" data-deger="20" onclick="carpanSec(20, this)" style="flex:1;">20</button>
-        <input type="number" id="carpan-ozel" placeholder="Özel" min="1"
-               style="flex:1;margin:0;padding:8px;text-align:center;"
-               onchange="carpanSec(parseInt(this.value)||1, null)">
+        <input type="number" id="carpan-ozel" placeholder="Özel" min="1" style="flex:1;margin:0;padding:8px;text-align:center;" onchange="carpanSec(parseInt(this.value)||1, null)">
       </div>
     </div>
 
@@ -8306,597 +8260,513 @@ def kamera(tip):
     <div class="kart elle-giris-alan">
       <label>Barkod okunmuyorsa elle gir</label>
       <div class="elle-giris-satir">
-        <input type="text" id="elle-barkod" inputmode="numeric" placeholder="Barkod numarası" onkeydown="if(event.key==='Enter'){event.preventDefault();elleGonder();}" autofocus>
+        <input type="text" id="elle-barkod" inputmode="numeric" placeholder="Barkod numarası" onkeydown="if(event.key==='Enter'){event.preventDefault();elleGonder();}">
         <button class="btn mavi" style="width:auto;" onclick="elleGonder()">Ekle</button>
       </div>
     </div>
-    <script>window.onerror=function(m,s,l){alert('JS HATASI: '+m+' | satır '+l);};</script>
+
+    <script>window.onerror=function(m,s,l){alert('JS HATASI: '+m+' | satir '+l);};</script>
     <script src="https://unpkg.com/@zxing/library@latest"></script>
-<script>
-if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(function(r){ r.forEach(function(x){ x.unregister(); }); }); }
-let codeReader;
-let kilit = false;
-let bipSes;
-let aktifTip = "{{tip}}";
-let flashAcik = false;
-let sonIslem = null;
-let siparisId = {{ (siparis_id or 'null') }};
-let kameraListesi = [];
-let aktifKameraIndex = 0;
-let oturumListesi = {};  // barkod -> {ad, toplamAdet}
+    <script>
+    if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(function(r){ r.forEach(function(x){ x.unregister(); }); }); }
 
-// ==================== BAĞLANTI DURUMU VE OFFLINE KUYRUK ====================
-const BEKLEYEN_KUYRUK_ANAHTARI = 'heris_bekleyen_taramalar';
+    let codeReader = null;
+    let kilit = false;
+    let aktifTip = "{{tip}}";
+    let flashAcik = false;
+    let sonIslem = null;
+    let siparisId = {{ (siparis_id or 'null') }};
+    let kameraListesi = [];
+    let aktifKameraIndex = 0;
+    let oturumListesi = {};
+    let sonOkunanBarkod = null;
+    let sonOkumaZamani = 0;
+    let aktifCarpan = 1;
+    let sesBaglam = null;
+    let bagAramaZ = null;
 
-function kuyrukOku(){
-    try {
-        return JSON.parse(localStorage.getItem(BEKLEYEN_KUYRUK_ANAHTARI) || '[]');
-    } catch(e) { return []; }
-}
-function kuyrukYaz(liste){
-    try { localStorage.setItem(BEKLEYEN_KUYRUK_ANAHTARI, JSON.stringify(liste)); } catch(e) {}
-}
-function kuyrugaEkle(barkod, miktar, ana){
-    const liste = kuyrukOku();
-    liste.push({ barkod: barkod, tip: aktifTip, siparis_id: siparisId, miktar: miktar || 1, ana: ana || null, zaman: Date.now() });
-    kuyrukYaz(liste);
-    baglantiDurumuGoster();
-}
+    // ---------- Bağlantı ve offline kuyruk ----------
+    const KUYRUK_ANAHTARI = 'heris_bekleyen_taramalar';
+    const URUN_ONBELLEK_ANAHTARI = 'heris_urun_onbellek';
 
-let senkronDevamEdiyor = false;
-function kuyruguSenkronEt(){
-    if(senkronDevamEdiyor || !navigator.onLine) return;
-    const liste = kuyrukOku();
-    if(liste.length === 0) return;
-    senkronDevamEdiyor = true;
-    const hatalilar = [];
-
-    const isle = (i) => {
-        if(i >= liste.length){
-            kuyrukYaz([]);
-            senkronDevamEdiyor = false;
-            baglantiDurumuGoster();
-            if(hatalilar.length){ alert('Işlenemeyen taramalar: ' + hatalilar.join(' | ')); }
-            return;
-        }
-        const kalem = liste[i];
-        const baglaOnce = kalem.ana
-            ? fetch("/barkod_bagla_json", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({ yeni_barkod: kalem.barkod, ana_barkod: kalem.ana })
-              }).then(r => r.json())
-            : Promise.resolve(null);
-        baglaOnce
-        .then(() => fetch("/hizli_islem", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({ barkod: kalem.barkod, tip: kalem.tip, siparis_id: kalem.siparis_id, miktar: kalem.miktar || 1 })
-        }))
-        .then(r => r.json())
-        .then(d => {
-            if(d.ok){
-                oturumGuncelle(kalem.barkod, d.ad || kalem.barkod, kalem.miktar || 1);
-            } else {
-                hatalilar.push(kalem.barkod + ' - ' + (d.msg || (d.yeni ? 'stokta yok (yeni urun)' : 'islenemedi')));
-            }
-            isle(i + 1);
-        })
-        .catch(() => {
-            kuyrukYaz(liste.slice(i));
-            senkronDevamEdiyor = false;
-            baglantiDurumuGoster();
-        });
-    };
-    isle(0);
-}
-
-const URUN_ONBELLEK_ANAHTARI = 'heris_urun_onbellek';
-function urunOnbellekOku(){
-    try { return JSON.parse(localStorage.getItem(URUN_ONBELLEK_ANAHTARI) || '[]'); } catch(e) { return []; }
-}
-function urunOnbellekYenile(){
-    if(!navigator.onLine) return;
-    fetch('/urun_onbellek').then(r => r.json()).then(l => {
-        if(Array.isArray(l)){
-            try { localStorage.setItem(URUN_ONBELLEK_ANAHTARI, JSON.stringify(l)); } catch(e) {}
-        }
-    }).catch(() => {});
-}
-function urunBulYerel(barkod){
-    const l = urunOnbellekOku();
-    for(let i = 0; i < l.length; i++){
-        if(l[i].barkod === barkod || (l[i].ekler || []).indexOf(barkod) !== -1){ return l[i]; }
+    function kuyrukOku(){
+        try { return JSON.parse(localStorage.getItem(KUYRUK_ANAHTARI) || '[]'); } catch(e){ return []; }
     }
-    return null;
-}
-urunOnbellekYenile();
-setInterval(urunOnbellekYenile, 600000);
-window.addEventListener('online', urunOnbellekYenile);
-function baglantiDurumuGoster(){
-    const bekleyen = kuyrukOku().length;
-    let banner = document.getElementById('baglanti-banner');
-    if(!navigator.onLine || bekleyen > 0){
-        if(!banner){
-            banner = document.createElement('div');
-            banner.id = 'baglanti-banner';
-            banner.style.cssText = 'position:sticky;top:0;z-index:500;padding:10px 14px;border-radius:12px;margin-bottom:10px;font-size:13px;font-weight:700;text-align:center;';
-            document.querySelector('.sayfa').prepend(banner);
-        }
-        if(!navigator.onLine){
-            banner.style.background = 'rgba(255,23,68,.18)';
-            banner.style.color = '#FF8A80';
-            banner.textContent = '🔴 İnternet bağlantısı yok' + (bekleyen > 0 ? ` — ${bekleyen} tarama bağlantı gelince gönderilecek` : ' — taramalar bağlantı gelince otomatik gönderilecek');
-        } else {
-            banner.style.background = 'rgba(255,152,0,.18)';
-            banner.style.color = '#FFB74D';
-            banner.textContent = `🟡 ${bekleyen} bekleyen tarama gönderiliyor...`;
-        }
-    } else if(banner){
-        banner.remove();
+    function kuyrukYaz(liste){
+        try { localStorage.setItem(KUYRUK_ANAHTARI, JSON.stringify(liste)); } catch(e){}
     }
-}
-
-window.addEventListener('online', () => { baglantiDurumuGoster(); kuyruguSenkronEt(); });
-window.addEventListener('offline', baglantiDurumuGoster);
-document.addEventListener('DOMContentLoaded', () => {
-    baglantiDurumuGoster();
-    if(navigator.onLine) kuyruguSenkronEt();
-});
-setInterval(() => { if(navigator.onLine) kuyruguSenkronEt(); }, 15000);
-
-function oturumGuncelle(barkod, ad, adet){
-    if(!oturumListesi[barkod]){
-        oturumListesi[barkod] = {ad: ad, toplamAdet: 0};
-    }
-    oturumListesi[barkod].toplamAdet += adet;
-    oturumEkraniCiz();
-}
-
-function oturumEkraniCiz(){
-    const anahtarlar = Object.keys(oturumListesi);
-    const kart = document.getElementById('oturum-ozet-kart');
-    if(anahtarlar.length === 0){ kart.style.display = 'none'; return; }
-    kart.style.display = 'block';
-    let genelToplam = 0;
-    let html = '';
-    anahtarlar.forEach(bk => {
-        const kalem = oturumListesi[bk];
-        genelToplam += kalem.toplamAdet;
-        html += `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13.5px;">
-            <span>${kalem.ad}</span><span style="color:var(--muted);">${kalem.toplamAdet} adet</span>
-        </div>`;
-    });
-    document.getElementById('oturum-listesi').innerHTML = html;
-    document.getElementById('oturum-toplam').textContent =
-        anahtarlar.length + ' farklı ürün • Toplam ' + genelToplam + ' adet';
-}
-
-function oturumuTemizle(){
-    oturumListesi = {};
-    oturumEkraniCiz();
-}
-
-function arayuzuGuncelle(t){
-    document.getElementById('btn-giris').className = 'mod-btn' + (t === 'giris' ? ' aktif-giris' : '');
-    document.getElementById('btn-cikis').className = 'mod-btn' + (t === 'cikis' ? ' aktif-cikis' : '');
-}
-function modDegistir(yeniTip){
-    if(yeniTip === aktifTip){ arayuzuGuncelle(yeniTip); return; }
-    window.location.href = '/kamera/' + yeniTip;
-}
-arayuzuGuncelle(aktifTip);
-
-function hintOlustur(){
-    const hints = new Map();
-    // Sistemin ürettiği barkodlar CODE_128'dir; ayrıca dışarıdan alınan
-    // hazır ürünlerde en sık görülen EAN_13/UPC_A da destekleniyor.
-    // Listeyi kısa tutmak taramayı hızlandırır.
-        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-        ZXing.BarcodeFormat.CODE_128,
-        ZXing.BarcodeFormat.CODE_39,
-        ZXing.BarcodeFormat.EAN_13,
-        ZXing.BarcodeFormat.EAN_8,
-        ZXing.BarcodeFormat.UPC_A,
-        ZXing.BarcodeFormat.UPC_E,
-        ZXing.BarcodeFormat.ITF,
-        ZXing.BarcodeFormat.QR_CODE,
-    ]);
-    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-    return hints;
-}
-
-async function baslat(){
-    document.getElementById('baslat-alan').style.display = 'none';
-    document.getElementById('kamera-cerceve').style.display = 'block';
-    document.getElementById('carpan-kart').style.display = 'block';
-    const ilkCarpanBtn = document.querySelector('.carpan-btn[data-deger="1"]');
-    if(ilkCarpanBtn) carpanSec(1, ilkCarpanBtn);
-
-    codeReader = new ZXing.BrowserMultiFormatReader(hintOlustur());
-
-    try {
-        kameraListesi = await ZXing.BrowserMultiFormatReader.listVideoInputDevices();
-    } catch(e) { kameraListesi = []; }
-
-    // Arka kamerayı tercih et (isminde "back"/"arka"/"rear" geçen varsa onu seç)
-    aktifKameraIndex = kameraListesi.findIndex(k =>
-        /back|arka|rear|environment/i.test(k.label)
-    );
-    if(aktifKameraIndex === -1) aktifKameraIndex = kameraListesi.length - 1 >= 0 ? kameraListesi.length - 1 : 0;
-
-    if(kameraListesi.length > 1){
-        document.getElementById('kamera-degistir-btn').style.display = 'flex';
+    function kuyrugaEkle(barkod, miktar, ana){
+        const liste = kuyrukOku();
+        liste.push({ barkod: barkod, tip: aktifTip, siparis_id: siparisId, miktar: miktar || 1, ana: ana || null, zaman: Date.now() });
+        kuyrukYaz(liste);
+        baglantiDurumuGoster();
     }
 
-    kameraBaslat();
-}
+    let senkronDevamEdiyor = false;
+    function kuyruguSenkronEt(){
+        if(senkronDevamEdiyor || !navigator.onLine){ return; }
+        const liste = kuyrukOku();
+        if(liste.length === 0){ return; }
+        senkronDevamEdiyor = true;
+        const hatalilar = [];
 
-function kameraBaslat(){
-    if(codeReader) { try { codeReader.reset(); } catch(e){} }
-    codeReader = new ZXing.BrowserMultiFormatReader(hintOlustur());
-
-    const secilenId = kameraListesi.length ? kameraListesi[aktifKameraIndex].deviceId : null;
-
-    const kisitlar = {
-        video: secilenId
-            ? { deviceId: { exact: secilenId }, width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: { ideal: "continuous" } }
-            : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: { ideal: "continuous" } }
-    };
-
-    codeReader.decodeFromConstraints(kisitlar, 'video', (result, err) => {
-            taramaSay++;
-        if(taramaSay % 5 === 0){
-            const d = document.getElementById('tarama-durum');
-            if(d){ d.textContent = 'Taranan kare: ' + taramaSay + (err && err.name ? ' | ' + err.name : ''); }
-        }
-        if (result && !kilit) {
-            const simdi = Date.now();
-            const okunanMetin = (result.text || "").trim();
-            // Aynı barkodu kamera sabit tutulunca 1.5sn içinde tekrar okumasın (yanlışlıkla çift sayım engeli)
-            if (okunanMetin === sonOkunanBarkod && (simdi - sonOkumaZamani) < 1500) {
+        const isle = function(i){
+            if(i >= liste.length){
+                kuyrukYaz([]);
+                senkronDevamEdiyor = false;
+                baglantiDurumuGoster();
+                if(hatalilar.length){ alert('Islenemeyen taramalar: ' + hatalilar.join(' | ')); }
                 return;
             }
-            sonOkunanBarkod = okunanMetin;
+            const kalem = liste[i];
+            const baglaOnce = kalem.ana
+                ? fetch('/barkod_bagla_json', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ yeni_barkod: kalem.barkod, ana_barkod: kalem.ana })
+                  }).then(function(r){ return r.json(); })
+                : Promise.resolve(null);
+            baglaOnce
+            .then(function(){
+                return fetch('/hizli_islem', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ barkod: kalem.barkod, tip: kalem.tip, siparis_id: kalem.siparis_id, miktar: kalem.miktar || 1 })
+                });
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                if(d.ok){
+                    oturumGuncelle(kalem.barkod, d.ad || kalem.barkod, kalem.miktar || 1);
+                } else {
+                    hatalilar.push(kalem.barkod + ' - ' + (d.msg || (d.yeni ? 'stokta yok (yeni urun)' : 'islenemedi')));
+                }
+                isle(i + 1);
+            })
+            .catch(function(){
+                kuyrukYaz(liste.slice(i));
+                senkronDevamEdiyor = false;
+                baglantiDurumuGoster();
+            });
+        };
+        isle(0);
+    }
+
+    function baglantiDurumuGoster(){
+        const bekleyen = kuyrukOku().length;
+        let banner = document.getElementById('baglanti-banner');
+        if(!navigator.onLine || bekleyen > 0){
+            if(!banner){
+                banner = document.createElement('div');
+                banner.id = 'baglanti-banner';
+                banner.style.cssText = 'position:sticky;top:0;z-index:500;padding:10px 14px;border-radius:12px;margin-bottom:10px;font-size:13px;font-weight:700;text-align:center;';
+                document.querySelector('.sayfa').prepend(banner);
+            }
+            if(!navigator.onLine){
+                banner.style.background = 'rgba(255,23,68,.18)';
+                banner.style.color = '#FF8A80';
+                banner.textContent = '🔴 İnternet yok' + (bekleyen > 0 ? ' — ' + bekleyen + ' tarama bağlantı gelince gönderilecek' : ' — taramalar bağlantı gelince otomatik gönderilecek');
+            } else {
+                banner.style.background = 'rgba(255,152,0,.18)';
+                banner.style.color = '#FFB74D';
+                banner.textContent = '🟡 ' + bekleyen + ' bekleyen tarama gönderiliyor...';
+            }
+        } else if(banner){
+            banner.remove();
+        }
+    }
+
+    window.addEventListener('online', function(){ baglantiDurumuGoster(); kuyruguSenkronEt(); urunOnbellekYenile(); });
+    window.addEventListener('offline', baglantiDurumuGoster);
+    document.addEventListener('DOMContentLoaded', function(){
+        baglantiDurumuGoster();
+        if(navigator.onLine){ kuyruguSenkronEt(); }
+    });
+    setInterval(function(){ if(navigator.onLine){ kuyruguSenkronEt(); } }, 15000);
+
+    // ---------- Ürün listesi önbelleği (internetsiz arama için) ----------
+    function urunOnbellekOku(){
+        try { return JSON.parse(localStorage.getItem(URUN_ONBELLEK_ANAHTARI) || '[]'); } catch(e){ return []; }
+    }
+    function urunOnbellekKaydet(l){
+        try { localStorage.setItem(URUN_ONBELLEK_ANAHTARI, JSON.stringify(l)); } catch(e){}
+    }
+    function urunOnbellekYenile(){
+        if(!navigator.onLine){ return; }
+        fetch('/urun_onbellek').then(function(r){ return r.json(); }).then(function(l){
+            if(Array.isArray(l)){ urunOnbellekKaydet(l); }
+        }).catch(function(){});
+    }
+    function urunBulYerel(barkod){
+        const l = urunOnbellekOku();
+        for(let i = 0; i < l.length; i++){
+            if(l[i].barkod === barkod || (l[i].ekler || []).indexOf(barkod) !== -1){ return l[i]; }
+        }
+        return null;
+    }
+    urunOnbellekYenile();
+    setInterval(urunOnbellekYenile, 600000);
+
+    // ---------- Oturum özeti ----------
+    function oturumGuncelle(barkod, ad, adet){
+        if(!oturumListesi[barkod]){ oturumListesi[barkod] = {ad: ad, toplamAdet: 0}; }
+        oturumListesi[barkod].toplamAdet += adet;
+        oturumEkraniCiz();
+    }
+    function oturumEkraniCiz(){
+        const anahtarlar = Object.keys(oturumListesi);
+        const kart = document.getElementById('oturum-ozet-kart');
+        if(anahtarlar.length === 0){ kart.style.display = 'none'; return; }
+        kart.style.display = 'block';
+        let genelToplam = 0;
+        let html = '';
+        anahtarlar.forEach(function(bk){
+            const kalem = oturumListesi[bk];
+            genelToplam += kalem.toplamAdet;
+            html += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13.5px;">' +
+                    '<span>' + kalem.ad + '</span><span style="color:var(--muted);">' + kalem.toplamAdet + ' adet</span></div>';
+        });
+        document.getElementById('oturum-listesi').innerHTML = html;
+        document.getElementById('oturum-toplam').textContent = anahtarlar.length + ' farklı ürün • Toplam ' + genelToplam + ' adet';
+    }
+    function oturumuTemizle(){ oturumListesi = {}; oturumEkraniCiz(); }
+
+    // ---------- Mod ----------
+    function arayuzuGuncelle(t){
+        document.getElementById('btn-giris').className = 'mod-btn' + (t === 'giris' ? ' aktif-giris' : '');
+        document.getElementById('btn-cikis').className = 'mod-btn' + (t === 'cikis' ? ' aktif-cikis' : '');
+    }
+    function modDegistir(yeniTip){
+        if(yeniTip === aktifTip){ arayuzuGuncelle(yeniTip); return; }
+        window.location.href = '/kamera/' + yeniTip;
+    }
+    arayuzuGuncelle(aktifTip);
+
+    // ---------- Kamera ----------
+    function hintOlustur(){
+        const hints = new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+            ZXing.BarcodeFormat.CODE_128,
+            ZXing.BarcodeFormat.CODE_39,
+            ZXing.BarcodeFormat.EAN_13,
+            ZXing.BarcodeFormat.EAN_8,
+            ZXing.BarcodeFormat.UPC_A,
+            ZXing.BarcodeFormat.UPC_E,
+            ZXing.BarcodeFormat.ITF,
+            ZXing.BarcodeFormat.QR_CODE
+        ]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        return hints;
+    }
+
+    async function baslat(){
+        try { sesBaglam = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+        document.getElementById('baslat-alan').style.display = 'none';
+        document.getElementById('kamera-cerceve').style.display = 'block';
+        document.getElementById('carpan-kart').style.display = 'block';
+        const ilk = document.querySelector('.carpan-btn[data-deger="1"]');
+        if(ilk){ carpanSec(1, ilk); }
+        try { kameraListesi = await ZXing.BrowserMultiFormatReader.listVideoInputDevices(); } catch(e){ kameraListesi = []; }
+        aktifKameraIndex = kameraListesi.findIndex(function(k){ return /back|arka|rear|environment/i.test(k.label); });
+        if(aktifKameraIndex === -1){ aktifKameraIndex = kameraListesi.length ? kameraListesi.length - 1 : 0; }
+        if(kameraListesi.length > 1){ document.getElementById('kamera-degistir-btn').style.display = 'flex'; }
+        kameraBaslat();
+    }
+
+    function okumaCallback(result, err){
+        if(result && !kilit){
+            const simdi = Date.now();
+            const metin = (result.text || '').trim();
+            if(metin === sonOkunanBarkod && (simdi - sonOkumaZamani) < 1500){ return; }
+            sonOkunanBarkod = metin;
             sonOkumaZamani = simdi;
             kilit = true;
             basariliGoruntu();
-            isleGonder(okunanMetin);
+            isleGonder(metin);
         }
-        if (err && !(err instanceof ZXing.NotFoundException)) {
-            console.log(err);
-        }
-    }).then(() => {
-        odakAyarla();
-        fenerKontrolEt();
-    }).catch(e => {
-        console.log('Yüksek çözünürlük başarısız, düşük çözünürlükle tekrar deneniyor:', e);
-        // Bazı eski cihazlar/kameralar 1920x1080 veya focusMode kısıtını desteklemez -> daha basit ayarlarla tekrar dene
-        const basitKisitlar = { video: secilenId ? { deviceId: { exact: secilenId } } : { facingMode: "environment" } };
-        codeReader.decodeFromConstraints(basitKisitlar, 'video', (result, err) => {
-            if (result && !kilit) {
-                const simdi = Date.now();
-                const okunanMetin = (result.text || "").trim();
-                if (okunanMetin === sonOkunanBarkod && (simdi - sonOkumaZamani) < 1500) return;
-                sonOkunanBarkod = okunanMetin;
-                sonOkumaZamani = simdi;
-                kilit = true;
-                basariliGoruntu();
-                isleGonder(okunanMetin);
-            }
-        }).then(() => {
+        if(err && !(err instanceof ZXing.NotFoundException)){ console.log(err); }
+    }
+
+    function kameraBaslat(){
+        if(codeReader){ try { codeReader.reset(); } catch(e){} }
+        codeReader = new ZXing.BrowserMultiFormatReader(hintOlustur());
+        const secilenId = kameraListesi.length ? kameraListesi[aktifKameraIndex].deviceId : null;
+        const kisitlar = {
+            video: secilenId
+                ? { deviceId: { exact: secilenId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        };
+        codeReader.decodeFromConstraints(kisitlar, 'video', okumaCallback).then(function(){
             odakAyarla();
             fenerKontrolEt();
-        }).catch(e2 => {
-            console.log(e2);
-            document.getElementById('sonuc-alan').innerHTML = `
-              <div class="sonuc-kart sonuc-hata">
-                <div class="sonuc-ust"><span class="sonuc-ikon">📵</span><span class="sonuc-ad">Kamera açılamadı</span></div>
-                <div class="sonuc-satirlar">Tarayıcının kamera iznini kontrol et, ya da elle barkod gir.</div>
-              </div>`;
-        });
-    });
-}
-
-function odakAyarla(){
-    const video = document.getElementById('video');
-    const stream = video.srcObject;
-    if(!stream) return;
-    const track = stream.getVideoTracks()[0];
-    if(!track || !track.getCapabilities) return;
-    const yetenekler = track.getCapabilities();
-    if(yetenekler.focusMode && yetenekler.focusMode.includes('continuous')){
-        track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(e => {});
-    }
-}
-
-function basariliGoruntu(){
-    const kutu = document.querySelector('.tarama-kutu');
-    if(!kutu) return;
-    kutu.classList.add('basarili');
-    setTimeout(() => kutu.classList.remove('basarili'), 500);
-}
-
-function kameraDegistir(){
-    if(kameraListesi.length < 2) return;
-    aktifKameraIndex = (aktifKameraIndex + 1) % kameraListesi.length;
-    document.getElementById('flash-btn').style.display = 'none';
-    flashAcik = false;
-    kameraBaslat();
-}
-
-function fenerKontrolEt(){
-    const video = document.getElementById('video');
-    const stream = video.srcObject;
-    if(!stream) return;
-    const track = stream.getVideoTracks()[0];
-    if(!track || !track.getCapabilities) return;
-    const yetenekler = track.getCapabilities();
-    if(yetenekler.torch){
-        document.getElementById('flash-btn').style.display = 'flex';
-    }
-}
-
-function flashDegistir(){
-    const video = document.getElementById('video');
-    const stream = video.srcObject;
-    if(!stream) return;
-    const track = stream.getVideoTracks()[0];
-    flashAcik = !flashAcik;
-    track.applyConstraints({ advanced: [{ torch: flashAcik }] }).catch(e => console.log(e));
-    document.getElementById('flash-btn').classList.toggle('aktif', flashAcik);
-}
-
-// Tıklanan noktaya odaklanmayı dene (destekleyen cihazlarda)
-document.addEventListener('DOMContentLoaded', () => {
-    const cerceve = document.getElementById('kamera-cerceve');
-    if(!cerceve) return;
-    cerceve.addEventListener('click', (e) => {
-        const video = document.getElementById('video');
-        const stream = video.srcObject;
-        if(!stream) return;
-        const track = stream.getVideoTracks()[0];
-        if(!track || !track.getCapabilities) return;
-        const yetenekler = track.getCapabilities();
-        if(!yetenekler.pointsOfInterest) return;
-        const rect = cerceve.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width;
-        const y = (e.clientY - rect.top) / rect.height;
-        track.applyConstraints({ advanced: [{ pointsOfInterest: [{x, y}] }] }).catch(err => {});
-    });
-});
-
-let taramaSay = 0;
-let sonOkunanBarkod = null;
-let sonOkumaZamani = 0;
-
-function elleGonder(){
-    const kutu = document.getElementById('elle-barkod');
-    const kod = kutu.value.trim();
-    if(!kod) return;
-    kutu.value = '';
-    isleGonder(kod);
-    setTimeout(() => kutu.focus(), 50);
-}
-
-let aktifCarpan = 1;
-
-function carpanSec(deger, btn){
-    if(!deger || deger < 1) deger = 1;
-    aktifCarpan = deger;
-    document.getElementById('carpan-goster').textContent = deger + ' adet';
-    document.querySelectorAll('.carpan-btn').forEach(b => b.classList.remove('aktif-carpan'));
-    if(btn) btn.classList.add('aktif-carpan');
-    if(!btn){ document.getElementById('carpan-ozel').value = deger; }
-    else { document.getElementById('carpan-ozel').value = ''; }
-}
-let sesBaglam = null;
-function bip(){
-    try {
-        if(!sesBaglam){ sesBaglam = new (window.AudioContext || window.webkitAudioContext)(); }
-        const o = sesBaglam.createOscillator();
-        const g = sesBaglam.createGain();
-        o.type = 'square'; o.frequency.value = 1500; g.gain.value = 0.08;
-        o.connect(g); g.connect(sesBaglam.destination);
-        o.start(); o.stop(sesBaglam.currentTime + 0.12);
-    } catch(e) {}
-}
-function cevrimdisiIsle(barkod){
-    const u = urunBulYerel(barkod);
-    if(u || urunOnbellekOku().length === 0){
-        kuyrugaEkle(barkod, aktifCarpan);
-        sonucGosterCevrimdisi(barkod, u ? u.ad : '');
-    } else {
-        cevrimdisiBagPaneli(barkod);
-    }
-}
-
-function cevrimdisiBagPaneli(barkod){
-    window.bagBarkod = barkod;
-    document.getElementById('sonuc-alan').innerHTML = `
-      <div class="sonuc-kart sonuc-yeni">
-        <div class="sonuc-ust"><span class="sonuc-ikon">🆕</span><span class="sonuc-ad">Bu barkod telefonda kayıtlı değil</span></div>
-        <div class="sonuc-satirlar">Okunan: <b>${barkod}</b><br>İnternet yok. Ürünü listeden seç, internet gelince barkod ona bağlanıp giriş yapılacak.</div>
-        <input type="text" id="cd-ara" class="arama" placeholder="🔍 Ürün adını yaz..." autocomplete="off" oninput="cdAra()" style="margin-top:10px;">
-        <div id="cd-sonuc"></div>
-      </div>`;
-    setTimeout(() => { const k = document.getElementById('cd-ara'); if(k){ k.focus(); } }, 100);
-}
-
-function cdAra(){
-    const q = document.getElementById('cd-ara').value.toLocaleLowerCase('tr').trim();
-    const kutu = document.getElementById('cd-sonuc');
-    kutu.innerHTML = '';
-    if(!q){ return; }
-    const kelimeler = q.split(/\\s+/);
-    const liste = urunOnbellekOku().filter(u => {
-        const a = (u.ad || '').toLocaleLowerCase('tr');
-        return kelimeler.every(k => a.indexOf(k) !== -1);
-    }).slice(0, 15);
-    liste.forEach(u => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn-kucuk gri';
-        b.style.cssText = 'display:block;width:100%;text-align:left;margin:4px 0;';
-        b.textContent = u.ad + ' (' + u.depo + ')';
-        b.onclick = () => cdSec(u.barkod, u.ad);
-        kutu.appendChild(b);
-    });
-}
-
-function cdSec(anaBarkod, ad){
-    const yeni = window.bagBarkod;
-    kuyrugaEkle(yeni, aktifCarpan, anaBarkod);
-    const l = urunOnbellekOku();
-    for(let i = 0; i < l.length; i++){
-        if(l[i].barkod === anaBarkod){ l[i].ekler = (l[i].ekler || []).concat([yeni]); break; }
-    }
-    try { localStorage.setItem(URUN_ONBELLEK_ANAHTARI, JSON.stringify(l)); } catch(e) {}
-    sonucGosterCevrimdisi(yeni, ad);
-}
-
-function isleGonder(barkod){
-const zamanAsimi = setTimeout(() => kontrol.abort(), 10000);
-    kilit = false;
-    bip();
-    if(navigator.vibrate) navigator.vibrate(70);
-
-    if(!navigator.onLine){
-        cevrimdisiIsle(barkod);
-        kilit = false;
-        return;
-    }
-
-    const kontrol = new AbortController();
-    const zamanAsimi = setTimeout(() => kontrol.abort(), 10000);
-    fetch("/hizli_islem", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        signal: kontrol.signal,
-        body: JSON.stringify({ barkod: barkod, tip: aktifTip, siparis_id: siparisId, miktar: aktifCarpan })
-    })
-    .then(r => r.json())
-    .then(d => sonucGoster(d, barkod))
-    .catch(() => { cevrimdisiIsle(barkod); })
-    .finally(() => { clearTimeout(zamanAsimi); kilit = false; });
-}
-
-function sonucGosterCevrimdisi(barkod, ad){
-    const alan = document.getElementById('sonuc-alan');
-    alan.innerHTML = `
-    <div class="kart" style="border-color:rgba(255,152,0,.4);background:rgba(255,152,0,.08);">
-      <div style="text-align:center;font-size:34px;">📶</div>
-      <h3 style="text-align:center;margin:6px 0 2px;">${ad ? ad : 'Bağlantı Yok'} — Kuyruğa Alındı</h3>
-      <p style="text-align:center;color:var(--muted);font-size:13px;">
-        Barkod: ${barkod}<br>Telefonda kayıtlı. Kamera sayfası internetle açılınca otomatik işlenecek.
-      </p>
-    </div>`;
-}
-function sonucGoster(d, barkod){
-    const alan = document.getElementById('sonuc-alan');
-
-    if (d.ok) {
-        sonIslem = { barkod: d.barkod || barkod, tip: aktifTip, siparis_id: siparisId, miktar: d.miktar || 1 };
-        oturumGuncelle(barkod, d.ad, d.miktar || 1);
-        const oturumToplamAdet = Object.values(oturumListesi).reduce((t, k) => t + k.toplamAdet, 0);
-        const oturumUrunSayisi = Object.keys(oturumListesi).length;
-        const baslikRengi = aktifTip === 'giris' ? '✅' : '📤';
-        let siparisSatiri = '';
-        if(d.siparis_ilerleme){
-            siparisSatiri = `<br>🧾 Sipariş toplam: <b>${d.siparis_ilerleme.verilen} / ${d.siparis_ilerleme.istenen}</b>` +
-                (d.siparis_ilerleme.tamamlandi ? ' — 🎉 Sipariş tamamlandı!' : '');
-        }
-        alan.innerHTML = `
-          <div class="sonuc-kart sonuc-basari">
-            <div class="sonuc-ust"><span class="sonuc-ikon">${baslikRengi}</span><span class="sonuc-ad">${d.ad}</span></div>
-            <div style="background:rgba(33,150,243,.12);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13.5px;font-weight:700;text-align:center;">
-              📋 Bu oturumda toplam <b>${oturumToplamAdet} adet</b> okuttunuz (${oturumUrunSayisi} farklı ürün)
-            </div>
-            <div class="sonuc-satirlar">
-              🏷️ Cins: <b>${d.cins || '-'}</b> &nbsp; 🔖 Sınıf: <b>${d.sinif || '-'}</b><br>
-              ✨ Yüzey: <b>${d.yuzey || '-'}</b> &nbsp; 🎨 Renk: <b>${d.renk || '-'}</b><br>
-              📏 Ebat: <b>${d.ebat || '-'}</b> &nbsp; 🏭 Depo: <b>${d.depo || '-'}</b><br>
-              📦 Kalan Stok: <b>${d.adet}</b> &nbsp; 📊 Bugünkü ${aktifTip === 'giris' ? 'Giriş' : 'Çıkış'} Toplamı: <b>${d.toplam}</b>${siparisSatiri}
-            </div>
-            <button class="geri-al-btn" onclick="geriAl()">↩️ Bu işlemi geri al</button>
-          </div>`;
-        } else if (d.yeni) {
-        yeniBarkodPaneli(barkod);
-    } else if (d.yanlis_urun) {
-        if(navigator.vibrate) navigator.vibrate([120,80,120,80,120]);
-        alan.innerHTML = `
-          <div class="sonuc-kart sonuc-yanlis">
-            <div class="sonuc-ust"><span class="sonuc-ikon">🚫</span><span class="sonuc-ad">${d.msg}</span></div>
-            <div class="sonuc-satirlar">"${d.urun_adi || ''}" bu siparişte listelenmiyor. Lütfen sipariş listesindeki ürünleri kontrol et.</div>
-          </div>`;
-    } else {
-        if(navigator.vibrate) navigator.vibrate([60,60,60]);
-        alan.innerHTML = `
-          <div class="sonuc-kart sonuc-hata">
-            <div class="sonuc-ust"><span class="sonuc-ikon">❌</span><span class="sonuc-ad">${d.msg || 'Bulunamadı'}</span></div>
-          </div>`;
-    }
-}
-let bagAramaZ;
-function yeniBarkodPaneli(barkod){
-    window.bagBarkod = barkod;
-    document.getElementById('sonuc-alan').innerHTML = `
-      <div class="sonuc-kart sonuc-yeni">
-        <div class="sonuc-ust"><span class="sonuc-ikon">🆕</span><span class="sonuc-ad">Bu barkod sistemde yok</span></div>
-        <div class="sonuc-satirlar">Okunan: <b>${barkod}</b><br>Ürün zaten stokta varsa aşağıdan seç. Barkod ona bağlanır ve işlem hemen yapılır.</div>
-        <input type="text" id="bag-ara" class="arama" placeholder="🔍 Ürün adını yaz..." autocomplete="off" oninput="bagAra()" style="margin-top:10px;">
-        <div id="bag-sonuc"></div>
-        <a class="btn-kucuk mavi" href="/ekle?barkod=${encodeURIComponent(barkod)}" style="margin-top:8px;">➕ Gerçekten yeni ürün, ekle</a>
-      </div>`;
-    setTimeout(() => { const k = document.getElementById('bag-ara'); if(k){ k.focus(); } }, 100);
-}
-function bagAra(){
-    clearTimeout(bagAramaZ);
-    const q = document.getElementById('bag-ara').value.trim();
-    const kutu = document.getElementById('bag-sonuc');
-    if(!q){ kutu.innerHTML = ''; return; }
-    bagAramaZ = setTimeout(() => {
-        fetch('/urun_ara?q=' + encodeURIComponent(q)).then(r => r.json()).then(liste => {
-            kutu.innerHTML = '';
-            liste.forEach(u => {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'btn-kucuk gri';
-                b.style.cssText = 'display:block;width:100%;text-align:left;margin:4px 0;';
-                b.textContent = u.ad + ' (' + u.adet + ' adet • ' + u.depo + ')';
-                b.onclick = () => bagla(u.barkod);
-                kutu.appendChild(b);
+        }).catch(function(e){
+            console.log('Yuksek cozunurluk basarisiz, basit ayarla deneniyor', e);
+            const basit = { video: secilenId ? { deviceId: { exact: secilenId } } : { facingMode: 'environment' } };
+            codeReader.decodeFromConstraints(basit, 'video', okumaCallback).then(function(){
+                odakAyarla();
+                fenerKontrolEt();
+            }).catch(function(e2){
+                console.log(e2);
+                document.getElementById('sonuc-alan').innerHTML =
+                    '<div class="sonuc-kart sonuc-hata"><div class="sonuc-ust"><span class="sonuc-ikon">📵</span><span class="sonuc-ad">Kamera açılamadı</span></div>' +
+                    '<div class="sonuc-satirlar">Tarayıcının kamera iznini kontrol et, ya da elle barkod gir.</div></div>';
             });
         });
-    }, 250);
-}
-function bagla(anaBarkod){
-    fetch('/barkod_bagla_json', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({yeni_barkod: window.bagBarkod, ana_barkod: anaBarkod})
-    }).then(r => r.json()).then(d => {
-        if(d.ok){ isleGonder(window.bagBarkod); }
-        else { alert(d.msg || 'Bağlanamadı'); }
-    }).catch(() => alert('Bağlantı hatası'));
-}
-function geriAl(){
-    if(!sonIslem) return;
-    fetch("/geri_al", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(sonIslem)
-    })
-    .then(r => r.json())
-    .then(d => {
-        if(d.ok){
-            document.getElementById('sonuc-alan').innerHTML =
-              '<div class="sonuc-kart"><div class="sonuc-ust"><span class="sonuc-ikon">↩️</span><span class="sonuc-ad">İşlem geri alındı</span></div></div>';
-            sonIslem = null;
+    }
+
+    function odakAyarla(){
+        const stream = document.getElementById('video').srcObject;
+        if(!stream){ return; }
+        const track = stream.getVideoTracks()[0];
+        if(!track || !track.getCapabilities){ return; }
+        const y = track.getCapabilities();
+        if(y.focusMode && y.focusMode.indexOf('continuous') !== -1){
+            track.applyConstraints({ advanced: [ { focusMode: 'continuous' } ] }).catch(function(){});
         }
-    });
-}
-</script>
-  
+    }
+    function basariliGoruntu(){
+        const kutu = document.querySelector('.tarama-kutu');
+        if(!kutu){ return; }
+        kutu.classList.add('basarili');
+        setTimeout(function(){ kutu.classList.remove('basarili'); }, 500);
+    }
+    function kameraDegistir(){
+        if(kameraListesi.length < 2){ return; }
+        aktifKameraIndex = (aktifKameraIndex + 1) % kameraListesi.length;
+        document.getElementById('flash-btn').style.display = 'none';
+        flashAcik = false;
+        kameraBaslat();
+    }
+    function fenerKontrolEt(){
+        const stream = document.getElementById('video').srcObject;
+        if(!stream){ return; }
+        const track = stream.getVideoTracks()[0];
+        if(!track || !track.getCapabilities){ return; }
+        const y = track.getCapabilities();
+        if(y.torch){ document.getElementById('flash-btn').style.display = 'flex'; }
+    }
+    function flashDegistir(){
+        const stream = document.getElementById('video').srcObject;
+        if(!stream){ return; }
+        const track = stream.getVideoTracks()[0];
+        flashAcik = !flashAcik;
+        track.applyConstraints({ advanced: [ { torch: flashAcik } ] }).catch(function(e){ console.log(e); });
+        document.getElementById('flash-btn').classList.toggle('aktif', flashAcik);
+    }
+
+    // ---------- Elle giriş, çarpan, ses ----------
+    function elleGonder(){
+        const kutu = document.getElementById('elle-barkod');
+        const kod = kutu.value.trim();
+        if(!kod){ return; }
+        kutu.value = '';
+        isleGonder(kod);
+        setTimeout(function(){ kutu.focus(); }, 50);
+    }
+    function carpanSec(deger, btn){
+        if(!deger || deger < 1){ deger = 1; }
+        aktifCarpan = deger;
+        document.getElementById('carpan-goster').textContent = deger + ' adet';
+        document.querySelectorAll('.carpan-btn').forEach(function(b){ b.classList.remove('aktif-carpan'); });
+        if(btn){ btn.classList.add('aktif-carpan'); document.getElementById('carpan-ozel').value = ''; }
+        else { document.getElementById('carpan-ozel').value = deger; }
+    }
+    function bip(){
+        try {
+            if(!sesBaglam){ sesBaglam = new (window.AudioContext || window.webkitAudioContext)(); }
+            if(sesBaglam.state === 'suspended'){ sesBaglam.resume(); }
+            const o = sesBaglam.createOscillator();
+            const g = sesBaglam.createGain();
+            o.type = 'square';
+            o.frequency.value = 1500;
+            g.gain.value = 0.08;
+            o.connect(g);
+            g.connect(sesBaglam.destination);
+            o.start();
+            o.stop(sesBaglam.currentTime + 0.12);
+        } catch(e){}
+    }
+
+    // ---------- Okutma işlemi ----------
+    function isleGonder(barkod){
+        bip();
+        if(navigator.vibrate){ navigator.vibrate(70); }
+
+        if(!navigator.onLine){
+            cevrimdisiIsle(barkod);
+            kilit = false;
+            return;
+        }
+
+        const kontrol = new AbortController();
+        const zamanAsimi = setTimeout(function(){ kontrol.abort(); }, 10000);
+        kilit = false;
+        fetch('/hizli_islem', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            signal: kontrol.signal,
+            body: JSON.stringify({ barkod: barkod, tip: aktifTip, siparis_id: siparisId, miktar: aktifCarpan })
+        })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ sonucGoster(d, barkod); })
+        .catch(function(){ cevrimdisiIsle(barkod); })
+        .finally(function(){ clearTimeout(zamanAsimi); });
+    }
+
+    function cevrimdisiIsle(barkod){
+        const u = urunBulYerel(barkod);
+        if(u || urunOnbellekOku().length === 0){
+            kuyrugaEkle(barkod, aktifCarpan);
+            sonucGosterCevrimdisi(barkod, u ? u.ad : '');
+        } else {
+            cevrimdisiBagPaneli(barkod);
+        }
+    }
+    function cevrimdisiBagPaneli(barkod){
+        window.bagBarkod = barkod;
+        document.getElementById('sonuc-alan').innerHTML =
+            '<div class="sonuc-kart sonuc-yeni">' +
+            '<div class="sonuc-ust"><span class="sonuc-ikon">🆕</span><span class="sonuc-ad">Bu barkod telefonda kayıtlı değil</span></div>' +
+            '<div class="sonuc-satirlar">Okunan: <b>' + barkod + '</b><br>İnternet yok. Ürünü listeden seç, internet gelince barkod ona bağlanıp giriş yapılacak.</div>' +
+            '<input type="text" id="cd-ara" class="arama" placeholder="🔍 Ürün adını yaz..." autocomplete="off" oninput="cdAra()" style="margin-top:10px;">' +
+            '<div id="cd-sonuc"></div></div>';
+        setTimeout(function(){ const k = document.getElementById('cd-ara'); if(k){ k.focus(); } }, 100);
+    }
+    function cdAra(){
+        const q = document.getElementById('cd-ara').value.toLocaleLowerCase('tr').trim();
+        const kutu = document.getElementById('cd-sonuc');
+        kutu.innerHTML = '';
+        if(!q){ return; }
+        const kelimeler = q.split(' ').filter(function(x){ return x; });
+        const liste = urunOnbellekOku().filter(function(u){
+            const a = (u.ad || '').toLocaleLowerCase('tr');
+            return kelimeler.every(function(k){ return a.indexOf(k) !== -1; });
+        }).slice(0, 15);
+        liste.forEach(function(u){
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-kucuk gri';
+            b.style.cssText = 'display:block;width:100%;text-align:left;margin:4px 0;';
+            b.textContent = u.ad + ' (' + u.depo + ')';
+            b.onclick = function(){ cdSec(u.barkod, u.ad); };
+            kutu.appendChild(b);
+        });
+    }
+    function cdSec(anaBarkod, ad){
+        const yeni = window.bagBarkod;
+        kuyrugaEkle(yeni, aktifCarpan, anaBarkod);
+        const l = urunOnbellekOku();
+        for(let i = 0; i < l.length; i++){
+            if(l[i].barkod === anaBarkod){ l[i].ekler = (l[i].ekler || []).concat([yeni]); break; }
+        }
+        urunOnbellekKaydet(l);
+        sonucGosterCevrimdisi(yeni, ad);
+    }
+    function sonucGosterCevrimdisi(barkod, ad){
+        document.getElementById('sonuc-alan').innerHTML =
+            '<div class="kart" style="border-color:rgba(255,152,0,.4);background:rgba(255,152,0,.08);">' +
+            '<div style="text-align:center;font-size:34px;">📶</div>' +
+            '<h3 style="text-align:center;margin:6px 0 2px;">' + (ad ? ad : 'Bağlantı Yok') + ' — Kuyruğa Alındı</h3>' +
+            '<p style="text-align:center;color:var(--muted);font-size:13px;">Barkod: ' + barkod + '<br>İnternet gelince otomatik işlenecek. Sayfayı kapatmayın.</p></div>';
+    }
+
+    function sonucGoster(d, barkod){
+        const alan = document.getElementById('sonuc-alan');
+        if(d.ok){
+            sonIslem = { barkod: d.barkod || barkod, tip: aktifTip, siparis_id: siparisId, miktar: d.miktar || 1 };
+            oturumGuncelle(barkod, d.ad, d.miktar || 1);
+            let oturumToplamAdet = 0;
+            Object.keys(oturumListesi).forEach(function(k){ oturumToplamAdet += oturumListesi[k].toplamAdet; });
+            const oturumUrunSayisi = Object.keys(oturumListesi).length;
+            const ikon = aktifTip === 'giris' ? '✅' : '📤';
+            let siparisSatiri = '';
+            if(d.siparis_ilerleme){
+                siparisSatiri = '<br>🧾 Sipariş toplam: <b>' + d.siparis_ilerleme.verilen + ' / ' + d.siparis_ilerleme.istenen + '</b>' +
+                    (d.siparis_ilerleme.tamamlandi ? ' — 🎉 Sipariş tamamlandı!' : '');
+            }
+            alan.innerHTML =
+                '<div class="sonuc-kart sonuc-basari">' +
+                '<div class="sonuc-ust"><span class="sonuc-ikon">' + ikon + '</span><span class="sonuc-ad">' + d.ad + '</span></div>' +
+                '<div style="background:rgba(33,150,243,.12);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13.5px;font-weight:700;text-align:center;">' +
+                '📋 Bu oturumda toplam <b>' + oturumToplamAdet + ' adet</b> okuttunuz (' + oturumUrunSayisi + ' farklı ürün)</div>' +
+                '<div class="sonuc-satirlar">' +
+                '🏷️ Cins: <b>' + (d.cins || '-') + '</b> &nbsp; 🔖 Sınıf: <b>' + (d.sinif || '-') + '</b><br>' +
+                '✨ Yüzey: <b>' + (d.yuzey || '-') + '</b> &nbsp; 🎨 Renk: <b>' + (d.renk || '-') + '</b><br>' +
+                '📏 Ebat: <b>' + (d.ebat || '-') + '</b> &nbsp; 🏭 Depo: <b>' + (d.depo || '-') + '</b><br>' +
+                '📦 Kalan Stok: <b>' + d.adet + '</b> &nbsp; 📊 Bugünkü ' + (aktifTip === 'giris' ? 'Giriş' : 'Çıkış') + ' Toplamı: <b>' + d.toplam + '</b>' + siparisSatiri +
+                '</div><button class="geri-al-btn" onclick="geriAl()">↩️ Bu işlemi geri al</button></div>';
+        } else if(d.yeni){
+            yeniBarkodPaneli(barkod);
+        } else if(d.yanlis_urun){
+            if(navigator.vibrate){ navigator.vibrate([120, 80, 120, 80, 120]); }
+            alan.innerHTML =
+                '<div class="sonuc-kart sonuc-yanlis"><div class="sonuc-ust"><span class="sonuc-ikon">🚫</span><span class="sonuc-ad">' + d.msg + '</span></div>' +
+                '<div class="sonuc-satirlar">"' + (d.urun_adi || '') + '" bu siparişte listelenmiyor. Lütfen sipariş listesindeki ürünleri kontrol et.</div></div>';
+        } else {
+            if(navigator.vibrate){ navigator.vibrate([60, 60, 60]); }
+            alan.innerHTML =
+                '<div class="sonuc-kart sonuc-hata"><div class="sonuc-ust"><span class="sonuc-ikon">❌</span><span class="sonuc-ad">' + (d.msg || 'Bulunamadı') + '</span></div></div>';
+        }
+    }
+
+    // ---------- Tanımsız barkodu mevcut ürüne bağla (internet varken) ----------
+    function yeniBarkodPaneli(barkod){
+        window.bagBarkod = barkod;
+        document.getElementById('sonuc-alan').innerHTML =
+            '<div class="sonuc-kart sonuc-yeni">' +
+            '<div class="sonuc-ust"><span class="sonuc-ikon">🆕</span><span class="sonuc-ad">Bu barkod sistemde yok</span></div>' +
+            '<div class="sonuc-satirlar">Okunan: <b>' + barkod + '</b><br>Ürün stokta varsa aşağıdan seç, barkod ona bağlanır ve giriş hemen yapılır.</div>' +
+            '<input type="text" id="bag-ara" class="arama" placeholder="🔍 Ürün adını yaz..." autocomplete="off" oninput="bagAra()" style="margin-top:10px;">' +
+            '<div id="bag-sonuc"></div>' +
+            '<a class="btn-kucuk mavi" href="/ekle?barkod=' + encodeURIComponent(barkod) + '" style="margin-top:8px;">➕ Gerçekten yeni ürün, ekle</a></div>';
+        setTimeout(function(){ const k = document.getElementById('bag-ara'); if(k){ k.focus(); } }, 100);
+    }
+    function bagAra(){
+        clearTimeout(bagAramaZ);
+        const q = document.getElementById('bag-ara').value.trim();
+        const kutu = document.getElementById('bag-sonuc');
+        if(!q){ kutu.innerHTML = ''; return; }
+        bagAramaZ = setTimeout(function(){
+            fetch('/urun_ara?q=' + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(liste){
+                kutu.innerHTML = '';
+                liste.forEach(function(u){
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn-kucuk gri';
+                    b.style.cssText = 'display:block;width:100%;text-align:left;margin:4px 0;';
+                    b.textContent = u.ad + ' (' + u.adet + ' adet • ' + u.depo + ')';
+                    b.onclick = function(){ bagla(u.barkod); };
+                    kutu.appendChild(b);
+                });
+            });
+        }, 250);
+    }
+    function bagla(anaBarkod){
+        fetch('/barkod_bagla_json', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ yeni_barkod: window.bagBarkod, ana_barkod: anaBarkod })
+        }).then(function(r){ return r.json(); }).then(function(d){
+            if(d.ok){ isleGonder(window.bagBarkod); }
+            else { alert(d.msg || 'Bağlanamadı'); }
+        }).catch(function(){ alert('Bağlantı hatası'); });
+    }
+
+    function geriAl(){
+        if(!sonIslem){ return; }
+        fetch('/geri_al', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(sonIslem)
+        }).then(function(r){ return r.json(); }).then(function(d){
+            if(d.ok){
+                document.getElementById('sonuc-alan').innerHTML =
+                    '<div class="sonuc-kart"><div class="sonuc-ust"><span class="sonuc-ikon">↩️</span><span class="sonuc-ad">İşlem geri alındı</span></div></div>';
+                sonIslem = null;
+            }
+        });
+    }
+    </script>
     """
     return render_template_string(
         sayfa(icerik, "Barkod Okut"),
