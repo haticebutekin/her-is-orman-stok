@@ -8588,7 +8588,7 @@ def kamera(tip):
     }
 
     // ---------- Okutma işlemi ----------
-    function isleGonder(barkod){
+       function isleGonder(barkod){
         bip();
         if(navigator.vibrate){ navigator.vibrate(70); }
 
